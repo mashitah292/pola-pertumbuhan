@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sains Tingkatan 4 KSSM - Eksperimen Pola Pertumbuhan Tumbuhan (SP 6.3.4)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        'plant-green': '#10b981',
+                        'plant-dark': '#065f46',
+                        'emerald-light': '#d1fae5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; }
+        #canvas-container {
+            width: 100%;
+            height: 430px;
+            position: relative;
+            background: radial-gradient(circle at center, #ecfdf5 0%, #d1fae5 100%);
+            border-radius: 1rem;
+            overflow: hidden;
+            cursor: grab;
+            border: 1px solid #a7f3d0;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .page-fade {
+            animation: fadeIn 0.28s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-plant-green selection:text-white min-h-screen flex flex-col">
+
+    <!-- Sticky Header & 6-Page Navigation Tabs -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-emerald-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center py-3 gap-2">
+                <button onclick="switchPage(1)" class="flex items-center gap-2.5 text-left text-plant-dark group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center text-plant-green group-hover:bg-plant-green group-hover:text-white transition-colors flex-shrink-0">
+                        <i class="fa-solid fa-seedling text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full uppercase tracking-wider mb-0.5">
+                            SAINS TINGKATAN 4 KSSM • BAB 6 (SP 6.3.4)
+                        </span>
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 leading-tight">
+                            Eksperimen Pola Pertumbuhan Tumbuhan
+                        </h1>
+                    </div>
+                </button>
+
+                <!-- Current Page Badge -->
+                <div class="hidden md:flex items-center gap-2 bg-emerald-50/80 border border-emerald-200 px-3.5 py-1.5 rounded-xl">
+                    <span class="text-xs font-semibold text-slate-600">Halaman:</span>
+                    <span id="header-step-badge" class="text-xs font-extrabold text-plant-dark">1 / 6 • Pengenalan & Objektif</span>
+                </div>
+            </div>
+
+            <!-- 6-Page Tab Navigation Bar -->
+            <nav aria-label="Navigasi Halaman" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-2.5 pt-1">
+                <button onclick="switchPage(1)" id="tab-btn-1" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-plant-green text-white shadow-sm">
+                    <span class="w-5 h-5 rounded-full bg-white/25 text-white flex items-center justify-center text-xs font-extrabold">1</span>
+                    <span>Pengenalan & Objektif</span>
+                </button>
+                <button onclick="switchPage(2)" id="tab-btn-2" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold">2</span>
+                    <span>Simulasi 3D (Hari 0–7)</span>
+                </button>
+                <button onclick="switchPage(3)" id="tab-btn-3" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold">3</span>
+                    <span>Laporan Eksperimen</span>
+                </button>
+                <button onclick="switchPage(4)" id="tab-btn-4" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold">4</span>
+                    <span>Jadual Data & Graf</span>
+                </button>
+                <button onclick="switchPage(5)" id="tab-btn-5" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold">5</span>
+                    <span>Tafsiran Sains & Kesimpulan</span>
+                </button>
+                <button onclick="switchPage(6)" id="tab-btn-6" class="page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark">
+                    <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold">6</span>
+                    <span>Kuiz Uji Minda</span>
+                </button>
+            </nav>
+        </div>
+        <!-- Overall Page Progress Bar -->
+        <div class="w-full bg-emerald-100 h-1">
+            <div id="overall-progress" class="bg-plant-green h-1 transition-all duration-300" style="width: 16.66%"></div>
+        </div>
+    </header>
+
+    <main id="main-content" class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 1: PENGENALAN & OBJEKTIF PEMBELAJARAN             -->
+        <!-- ========================================================= -->
+        <section id="page-1" class="page-section page-fade space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative bg-gradient-to-br from-plant-dark via-emerald-800 to-teal-900 overflow-hidden text-white rounded-3xl p-7 sm:p-10 shadow-xl">
+                <div class="absolute inset-0 opacity-10 pointer-events-none">
+                    <svg class="h-full w-full" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+                        <defs>
+                            <pattern id="leaf-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+                                <path d="M0 48L48 0H24L0 24M48 48V24L24 48" stroke="currentColor" stroke-width="1.5" fill="none"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#leaf-grid)"></rect>
+                    </svg>
+                </div>
+
+                <div class="relative z-10 max-w-4xl">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 text-emerald-100 text-xs font-bold tracking-wider uppercase mb-4 border border-white/25">
+                        <i class="fa-solid fa-book-open text-emerald-300"></i>
+                        <span>Bab 6: Sokongan, Pergerakan dan Pertumbuhan • Subtopik 6.3</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3 leading-tight">
+                        Pola Pertumbuhan Tumbuhan <span class="text-emerald-300">(SP 6.3.4)</span>
+                    </h2>
+                    <p class="text-sm sm:text-base text-emerald-50/90 leading-relaxed mb-6">
+                        Dalam <strong>Subtopik 6.3: Sokongan, Pertumbuhan dan Kestabilan dalam Tumbuhan</strong>, Standard Pembelajaran <strong>6.3.4</strong> membimbing murid menjalankan eksperimen untuk mendapatkan pola pertumbuhan tumbuhan (anak benih kacang hijau) dari <strong>Hari 0 hingga Hari 7</strong> dengan mengukur ketinggian anak benih melawan masa.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="switchPage(2)" class="bg-plant-green hover:bg-emerald-400 text-slate-950 font-bold py-2.5 px-6 rounded-full shadow-lg transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-cube"></i> Mula Simulasi 3D (Hari 0–7)
+                        </button>
+                        <button onclick="switchPage(3)" class="bg-white/15 hover:bg-white/25 text-white font-semibold py-2.5 px-6 rounded-full border border-white/30 transition flex items-center gap-2 text-sm">
+                            <i class="fa-solid fa-flask"></i> Lihat Laporan Eksperimen
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Objektif Pembelajaran -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-plant-dark flex items-center justify-center">
+                        <i class="fa-solid fa-bullseye text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-extrabold text-slate-900">Objektif Pembelajaran (SP 6.3.4)</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Hasil pembelajaran yang perlu dicapai selepas menjalankan eksperimen ini:</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    <div class="bg-emerald-50/70 rounded-xl p-5 border border-emerald-200 border-l-4 border-l-plant-green">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-plant-green text-white font-extrabold text-sm flex items-center justify-center">1</span>
+                            <h4 class="font-bold text-slate-900 text-base">Tujuan & Pemboleh Ubah</h4>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Menyatakan <strong>tujuan</strong> dan <strong>pemboleh ubah dimalarkan, dimanipulasi dan bergerak balas</strong> yang terlibat dalam eksperimen dengan tepat.
+                        </p>
+                    </div>
+
+                    <div class="bg-teal-50/70 rounded-xl p-5 border border-teal-200 border-l-4 border-l-teal-600">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center">2</span>
+                            <h4 class="font-bold text-slate-900 text-base">Prinsip & Konsep Saintifik</h4>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Menerangkan <strong>prinsip sains atau konsep saintifik</strong> berdasarkan pemerhatian eksperimen dengan menggunakan ayat sendiri.
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50/70 rounded-xl p-5 border border-amber-200 border-l-4 border-l-amber-500">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white font-extrabold text-sm flex items-center justify-center">3</span>
+                            <h4 class="font-bold text-slate-900 text-base">Tafsiran Data & Kesimpulan</h4>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            Mentafsir data yang diperolehi daripada keputusan eksperimen dan melakarkan <strong>kesimpulan yang menepati hipotesis</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gambaran Ringkas Pola Pertumbuhan (Hari 0 - Hari 7) -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-100 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 space-y-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-plant-green bg-emerald-100 px-3 py-1 rounded-full">Gambaran Keseluruhan (Hari 0 – 7)</span>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bagaimanakah Anak Benih Tumbuh dalam 7 Hari?</h3>
+                    <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                        Apabila ketinggian anak benih kacang hijau (mm) diukur setiap hari dari <strong>Hari 0 hingga Hari 7</strong> dan diplotkan melawan masa (hari), graf yang terhasil berbentuk huruf <strong>"S" (lengkung sigmoid)</strong>:
+                    </p>
+                    <ul class="text-sm text-slate-700 space-y-2 pt-1">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-seedling text-plant-green mt-1"></i> <span><strong>Hari 0 – 2:</strong> Biji benih menyerap air, testa pecah, radikel (akar) dan plumul (pucuk) mula muncul dengan kadar pertumbuhan perlahan.</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-leaf text-plant-green mt-1"></i> <span><strong>Hari 3 – 5:</strong> Daun pertama terbuka untuk fotosintesis; ketinggian anak benih meningkat dengan sangat cepat.</span></li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-tree text-plant-green mt-1"></i> <span><strong>Hari 6 – 7:</strong> Pertambahan ketinggian mula menjadi perlahan dan hampir sekata apabila mencapai tahap kematangan awal.</span></li>
+                    </ul>
+                </div>
+                <div class="lg:col-span-5 bg-emerald-50/80 border border-emerald-200 rounded-2xl p-5 flex flex-col items-center justify-center">
+                    <svg viewBox="0 0 280 175" class="w-full max-w-xs h-auto">
+                        <line x1="35" y1="145" x2="260" y2="145" stroke="#334155" stroke-width="2" />
+                        <line x1="35" y1="145" x2="35" y2="15" stroke="#334155" stroke-width="2" />
+                        <path d="M 35 143 C 85 142, 105 130, 140 80 C 175 30, 200 25, 250 24" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" />
+                        <line x1="92" y1="145" x2="92" y2="20" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" />
+                        <line x1="182" y1="145" x2="182" y2="20" stroke="#94a3b8" stroke-dasharray="3 3" stroke-width="1" />
+                        <text x="64" y="132" font-size="9" font-weight="bold" fill="#b45309" text-anchor="middle">Hari 0–2</text>
+                        <text x="137" y="75" font-size="9" font-weight="bold" fill="#065f46" text-anchor="middle">Hari 3–5</text>
+                        <text x="218" y="42" font-size="9" font-weight="bold" fill="#6b21a8" text-anchor="middle">Hari 6–7</text>
+                        <text x="148" y="165" font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle">Masa (Hari 0 – 7)</text>
+                        <text x="14" y="82" font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle" transform="rotate(-90 14 82)">Ketinggian (mm)</text>
+                    </svg>
+                    <span class="text-xs font-semibold text-slate-500 mt-1">Bentuk lengkung pertumbuhan S (Sigmoid)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 2: SIMULASI 3D PERTUMBUHAN (HARI 0 – 7)           -->
+        <!-- ========================================================= -->
+        <section id="page-2" class="page-section page-fade hidden space-y-6">
+            <div class="bg-white p-5 sm:p-7 rounded-2xl shadow-lg border border-slate-100">
+                <div class="mb-6">
+                    <span class="text-xs font-bold uppercase tracking-wider text-plant-green bg-emerald-100 px-3 py-1 rounded-full">Simulasi Interaktif 3D</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Simulasi Pertumbuhan Anak Benih (Hari 0 – Hari 7)</h2>
+                    <p class="mt-1.5 text-slate-600 text-sm sm:text-base">
+                        Gunakan gelangsar (slider) atau butang hari untuk melihat perubahan fizikal biji benih kacang hijau di atas kapas lembap di dalam piring Petri dari <strong>Hari 0 hingga Hari 7</strong>.
+                    </p>
+                </div>
+                
+                <div class="flex flex-col lg:flex-row gap-8 items-stretch">
+                    <!-- Left: 3D Canvas -->
+                    <div class="w-full lg:w-7/12 flex flex-col">
+                        <div id="canvas-container" class="flex-grow">
+                            <div id="loading-3d" class="absolute inset-0 flex flex-col items-center justify-center bg-emerald-50 z-10">
+                                <div class="animate-spin rounded-full h-11 w-11 border-4 border-plant-green border-t-transparent mb-3"></div>
+                                <span class="text-xs font-semibold text-plant-dark">Memuatkan simulasi 3D kacang hijau...</span>
+                            </div>
+                            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur-sm px-3.5 py-1.5 rounded-xl border border-emerald-200 shadow-sm pointer-events-none">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">Spesimen Eksperimen</span>
+                                <span class="text-sm font-extrabold text-plant-dark">Kacang Hijau (<em>Vigna radiata</em>)</span>
+                            </div>
+                            <div class="absolute bottom-3 right-3 bg-slate-900/75 text-white text-[11px] px-3 py-1 rounded-full backdrop-blur-sm pointer-events-none">
+                                <i class="fa-solid fa-hand-pointer mr-1"></i> Seret untuk putar 360°
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interactive Controls & Day-by-Day Observation -->
+                    <div class="w-full lg:w-5/12 flex flex-col justify-between bg-emerald-light/70 p-6 rounded-2xl border border-emerald-200">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-extrabold text-plant-dark flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-plant-green"></i> Panel Kawalan
+                                </h3>
+                                <span id="day-range-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                                    Hari 0
+                                </span>
+                            </div>
+
+                            <!-- Real-time Metrics Boxes -->
+                            <div class="grid grid-cols-2 gap-3 mb-5">
+                                <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                                    <span class="text-xs font-semibold text-slate-500 block">Hari Pemerhatian</span>
+                                    <span id="dayReadout" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 block">Hari 0</span>
+                                </div>
+                                <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                                    <span class="text-xs font-semibold text-slate-500 block">Ketinggian (mm)</span>
+                                    <span id="heightReadout" class="text-2xl sm:text-3xl font-extrabold text-plant-green mt-1 block">0.0 mm</span>
+                                </div>
+                            </div>
+
+                            <!-- Quick Day Jump Buttons (Hari 0 to Hari 7) -->
+                            <div class="mb-4">
+                                <span class="text-xs font-bold text-slate-600 block mb-2">Pilih Hari (0 – 7):</span>
+                                <div class="grid grid-cols-8 gap-1">
+                                    <button onclick="setSimDay(0)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H0</button>
+                                    <button onclick="setSimDay(1)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H1</button>
+                                    <button onclick="setSimDay(2)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H2</button>
+                                    <button onclick="setSimDay(3)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H3</button>
+                                    <button onclick="setSimDay(4)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H4</button>
+                                    <button onclick="setSimDay(5)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H5</button>
+                                    <button onclick="setSimDay(6)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H6</button>
+                                    <button onclick="setSimDay(7)" class="py-1.5 rounded-lg bg-white hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-slate-700">H7</button>
+                                </div>
+                            </div>
+
+                            <!-- Slider 0 to 7 -->
+                            <div class="mb-5">
+                                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1.5">
+                                    <span>Hari 0</span>
+                                    <span>Hari 3.5</span>
+                                    <span>Hari 7</span>
+                                </div>
+                                <input type="range" id="growthSlider" min="0" max="7" step="0.1" value="0" class="w-full h-2.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-plant-green">
+                            </div>
+
+                            <!-- Play / Pause & Reset Camera Buttons -->
+                            <div class="flex flex-wrap gap-2.5 mb-5">
+                                <button id="playPauseBtn" class="flex-1 bg-plant-green hover:bg-emerald-600 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-play" id="playIcon"></i> <span id="playText">Mainkan Animasi</span>
+                                </button>
+                                <button id="autoRotateBtn" class="bg-emerald-100 hover:bg-emerald-200 text-plant-dark border border-emerald-300 font-semibold py-2.5 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 text-sm" title="Togol Putaran Automatik">
+                                    <i class="fa-solid fa-rotate text-plant-green"></i> <span>Putar</span>
+                                </button>
+                                <button id="resetSimBtn" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold py-2.5 px-3.5 rounded-xl transition flex items-center justify-center gap-1.5 text-sm" title="Set Semula Kamera & Hari">
+                                    <i class="fa-solid fa-camera-rotate"></i> <span>Reset</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Day-by-Day Explanation Card (No Phase Labels) -->
+                        <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm">
+                            <p class="text-xs font-bold uppercase tracking-wider text-plant-green mb-1">Pemerhatian & Penerangan:</p>
+                            <p class="text-sm text-slate-700 leading-relaxed" id="observationText">
+                                <strong>Pada Hari 0:</strong> Biji benih kacang hijau kering diletakkan di atas kapas lembap. Ketinggian anak benih ialah 0.0 mm kerana percambahan belum berlaku.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 3: LAPORAN EKSPERIMEN LENGKAP (SP 6.3.4)           -->
+        <!-- ========================================================= -->
+        <section id="page-3" class="page-section page-fade hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-plant-green bg-emerald-100 px-3 py-1 rounded-full">Standard Pembelajaran 6.3.4</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Laporan Eksperimen Lengkap (Hari 0 – Hari 7)</h2>
+                <p class="mt-1.5 text-slate-600 text-sm sm:text-base">
+                    Rangka penyiasatan saintifik bagi menentukan pola pertumbuhan anak benih kacang hijau selama 7 hari.
+                </p>
+
+                <!-- Tujuan, Pernyataan Masalah & Hipotesis -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+                    <div class="bg-emerald-50/60 p-5 rounded-2xl border border-emerald-200">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-plant-dark flex items-center justify-center text-lg mb-3">
+                            <i class="fa-solid fa-crosshairs"></i>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-plant-green">Tujuan Eksperimen</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-1 mb-1.5">Objektif Penyiasatan</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            Mengkaji <strong>pola pertumbuhan anak benih kacang hijau</strong> dari Hari 0 hingga Hari 7.
+                        </p>
+                    </div>
+
+                    <div class="bg-sky-50/60 p-5 rounded-2xl border border-sky-200">
+                        <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-800 flex items-center justify-center text-lg mb-3">
+                            <i class="fa-solid fa-circle-question"></i>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">Pernyataan Masalah</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-1 mb-1.5">Persoalan Saintifik</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            <strong>Bagaimanakah ketinggian anak benih kacang hijau berubah mengikut masa (hari)?</strong>
+                        </p>
+                    </div>
+
+                    <div class="bg-amber-50/60 p-5 rounded-2xl border border-amber-200">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center text-lg mb-3">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Hipotesis</span>
+                        <h3 class="text-base font-bold text-slate-900 mt-1 mb-1.5">Ramalan Awal</h3>
+                        <p class="text-slate-700 text-sm leading-relaxed">
+                            Jika tempoh masa pertumbuhan anak benih bertambah, maka ketinggian anak benih akan <strong>meningkat secara perlahan pada awalnya, kemudian meningkat dengan cepat, dan akhirnya menjadi perlahan/mendatar</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Pemboleh Ubah Cards -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-100">
+                <h3 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-vials text-plant-green"></i> Pemboleh Ubah Eksperimen
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Manipulated -->
+                    <div class="bg-blue-50/80 border-2 border-blue-200 p-5 rounded-2xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold uppercase">Dimanipulasi</span>
+                            <i class="fa-solid fa-clock text-blue-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-base font-extrabold text-blue-950 mb-1">Masa / Hari</h4>
+                        <p class="text-sm text-blue-900/85 leading-relaxed">
+                            Tempoh masa pertumbuhan anak benih iaitu dari <strong>Hari 0, 1, 2, 3, 4, 5, 6 hingga Hari 7</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Responding -->
+                    <div class="bg-emerald-50/80 border-2 border-emerald-200 p-5 rounded-2xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase">Bergerak Balas</span>
+                            <i class="fa-solid fa-ruler-vertical text-emerald-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-base font-extrabold text-emerald-950 mb-1">Ketinggian anak benih (mm)</h4>
+                        <p class="text-sm text-emerald-900/85 leading-relaxed">
+                            Ketinggian purata anak benih kacang hijau yang diukur menggunakan benang dan pembaris dalam unit <strong>milimeter (mm)</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Constant -->
+                    <div class="bg-purple-50/80 border-2 border-purple-200 p-5 rounded-2xl">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-3 py-1 rounded-full bg-purple-600 text-white text-xs font-bold uppercase">Dimalarkan</span>
+                            <i class="fa-solid fa-lock text-purple-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-base font-extrabold text-purple-950 mb-1">Faktor Kawalan</h4>
+                        <p class="text-sm text-purple-900/85 leading-relaxed">
+                            <strong>Jenis biji benih</strong>, <strong>kelembapan kapas</strong>, <strong>keamatan cahaya</strong>, dan <strong>suhu persekitaran</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Radas & Bahan + Prosedur -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Radas dan Bahan -->
+                <div class="lg:col-span-4 bg-white p-6 rounded-2xl shadow-md border border-slate-100 h-fit">
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-microscope text-plant-green"></i> Radas dan Bahan
+                    </h3>
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-seedling text-plant-green text-base"></i>
+                            <span><strong>Biji benih kacang hijau</strong> (direndam semalaman)</span>
+                        </li>
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-circle-dot text-plant-green text-base"></i>
+                            <span><strong>Piring Petri</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-cloud text-plant-green text-base"></i>
+                            <span><strong>Kapas lembap</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-droplet text-plant-green text-base"></i>
+                            <span><strong>Air suling / air paip</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-wave-square text-plant-green text-base"></i>
+                            <span><strong>Benang</strong></span>
+                        </li>
+                        <li class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                            <i class="fa-solid fa-ruler text-plant-green text-base"></i>
+                            <span><strong>Pembaris meter</strong></span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Prosedur Eksperimen -->
+                <div class="lg:col-span-8 bg-slate-900 text-white p-6 sm:p-8 rounded-2xl shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mr-16 -mt-16 w-56 h-56 rounded-full bg-plant-green opacity-15 blur-3xl pointer-events-none"></div>
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-5 flex items-center gap-2.5 relative z-10">
+                        <i class="fa-solid fa-list-ol text-emerald-400"></i> Prosedur Langkah demi Langkah (Hari 0 – 7)
+                    </h3>
+                    
+                    <div class="space-y-3.5 relative z-10">
+                        <div class="flex gap-4 items-start bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15">
+                            <span class="w-8 h-8 rounded-full bg-plant-green text-slate-950 font-extrabold flex items-center justify-center flex-shrink-0 text-sm">1</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-0.5"><i class="fa-solid fa-droplet mr-1.5"></i>Sediakan Biji Benih Kacang Hijau</h4>
+                                <p class="text-sm text-slate-200 leading-relaxed">
+                                    Rendam 10 biji benih kacang hijau di dalam air semalaman supaya kulit biji (testa) menjadi lembut untuk memudahkan percambahan.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15">
+                            <span class="w-8 h-8 rounded-full bg-plant-green text-slate-950 font-extrabold flex items-center justify-center flex-shrink-0 text-sm">2</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-0.5"><i class="fa-solid fa-layer-group mr-1.5"></i>Susun di Atas Kapas Lembap (Hari 0)</h4>
+                                <p class="text-sm text-slate-200 leading-relaxed">
+                                    Letakkan kapas lembap di dalam piring Petri. Pilih 3 biji benih kacang hijau yang sihat dan susun secara berjarak di atas kapas lembap. Rekod ketinggian awal pada <strong>Hari 0 sebagai 0.0 mm</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15">
+                            <span class="w-8 h-8 rounded-full bg-plant-green text-slate-950 font-extrabold flex items-center justify-center flex-shrink-0 text-sm">3</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-0.5"><i class="fa-solid fa-sun mr-1.5"></i>Kekalkan Faktor Dimalarkan Setiap Hari</h4>
+                                <p class="text-sm text-slate-200 leading-relaxed">
+                                    Letakkan piring Petri di tempat yang mendapat cahaya matahari dan suhu persekitaran yang seragam. Renjiskan isipadu air yang sama setiap hari supaya kelembapan kapas sentiasa terkawal.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start bg-emerald-500/20 backdrop-blur-sm p-4 rounded-xl border border-emerald-400/40">
+                            <span class="w-8 h-8 rounded-full bg-emerald-400 text-slate-950 font-extrabold flex items-center justify-center flex-shrink-0 text-sm">4</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-0.5"><i class="fa-solid fa-ruler-combined mr-1.5"></i>Teknik Mengukur Menggunakan Benang & Pembaris</h4>
+                                <p class="text-sm text-slate-100 leading-relaxed">
+                                    Setiap hari dari <strong>Hari 1 hingga Hari 7</strong>, ukur ketinggian ketiga-tiga anak benih dari pangkal batang hingga ke hujung pucuk menggunakan <strong>benang</strong> (untuk mengikut lengkungan batang dengan tepat), kemudian ukur panjang benang tersebut pada <strong>pembaris meter</strong> dalam unit <strong>mm</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 items-start bg-white/10 backdrop-blur-sm p-4 rounded-xl border border-white/15">
+                            <span class="w-8 h-8 rounded-full bg-plant-green text-slate-950 font-extrabold flex items-center justify-center flex-shrink-0 text-sm">5</span>
+                            <div>
+                                <h4 class="font-bold text-emerald-300 text-sm mb-0.5"><i class="fa-solid fa-chart-line mr-1.5"></i>Rekod Purata & Plotkan Graf</h4>
+                                <p class="text-sm text-slate-200 leading-relaxed">
+                                    Hitung <strong>ketinggian purata bagi 3 anak benih</strong> pada setiap hari (Hari 0 hingga Hari 7) dan plotkan graf <strong>Ketinggian anak benih (mm) melawan Masa (hari)</strong>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 4: JADUAL DATA & GRAF LENGKUNG SIGMOID (HARI 0–7) -->
+        <!-- ========================================================= -->
+        <section id="page-4" class="page-section page-fade hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-100">
+                <span class="text-xs font-bold uppercase tracking-wider text-plant-green bg-emerald-100 px-3 py-1 rounded-full">Keputusan & Plot Graf</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Jadual Data Interaktif & Graf Lengkung Sigmoid (Hari 0 – 7)</h2>
+                <p class="mt-1.5 text-slate-600 text-sm sm:text-base">
+                    Ubah bacaan ketinggian (mm) dalam jadual di bawah untuk memasukkan data eksperimen anda sendiri dan lihat graf <strong>Lengkung Sigmoid</strong> dikemas kini secara masa nyata!
+                </p>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-6">
+                    <!-- Left: Editable Data Table (8 points: Day 0 to Day 7) -->
+                    <div class="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-table text-plant-green"></i> Jadual Keputusan (Hari 0 – 7)
+                            </h3>
+                            <button id="resetDataBtn" class="text-xs font-bold text-plant-dark bg-emerald-100 hover:bg-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Set Semula Data
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3">
+                            *Klik pada kotak bacaan ketinggian (mm) untuk menyunting nilai.
+                        </p>
+
+                        <div class="overflow-hidden rounded-xl border border-slate-200">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-emerald-800 text-white font-semibold">
+                                    <tr>
+                                        <th class="py-2.5 px-4">Masa (Hari)</th>
+                                        <th class="py-2.5 px-4">Ketinggian Purata Anak Benih (mm)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200 bg-white" id="dataTableBody">
+                                    <!-- Rows generated via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Right: Chart.js Sigmoid Curve -->
+                    <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Graf Ketinggian Anak Benih (mm) melawan Masa (Hari)</h3>
+                                <p class="text-xs text-slate-500">Menghasilkan lengkung pertumbuhan berbentuk S (sigmoid) dari Hari 0 hingga Hari 7</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-plant-dark text-xs font-bold">
+                                Lengkung Sigmoid
+                            </span>
+                        </div>
+                        <div class="relative w-full h-80 sm:h-96">
+                            <canvas id="growthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 5: TAFSIRAN SAINS & KESIMPULAN (TANPA NAMA FASA)  -->
+        <!-- ========================================================= -->
+        <section id="page-5" class="page-section page-fade hidden space-y-8">
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-100 space-y-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-800 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-dna"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-plant-green">Penerangan Pemerhatian & Prinsip Saintifik</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tafsiran Data Mengikut Hari (Hari 0 – Hari 7)</h2>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Hari 0 -->
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 border-l-4 border-l-slate-500">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="px-3 py-1 rounded-lg bg-slate-700 text-white font-extrabold text-xs">Pada Hari 0</span>
+                            <h3 class="font-extrabold text-slate-900 text-base">Keadaan Awal Biji Benih</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Pada Hari 0:</strong> Biji benih kacang hijau kering diletakkan di atas kapas lembap. Ketinggian anak benih ialah <strong>0.0 mm</strong> kerana percambahan belum berlaku.
+                        </p>
+                    </div>
+
+                    <!-- Hari 1 - 2 -->
+                    <div class="p-5 rounded-2xl bg-amber-50/75 border border-amber-200 border-l-4 border-l-amber-500">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="px-3 py-1 rounded-lg bg-amber-500 text-white font-extrabold text-xs">Pada Hari 1 – 2</span>
+                            <h3 class="font-extrabold text-slate-900 text-base">Percambahan & Pertumbuhan Perlahan</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Pada Hari 1 – 2:</strong> Biji benih mula menyerap air melalui mikropil menyebabkan kulit biji (testa) menjadi lembut dan pecah. Radikel (akar) mula muncul ke bawah, diikuti oleh plumul (pucuk) yang mula bercambah ke atas. Kadar pertumbuhan adalah <strong>perlahan</strong> kerana biji benih bergantung sepenuhnya pada <strong>simpanan makanan di dalam kotiledon</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Hari 3 - 5 -->
+                    <div class="p-5 rounded-2xl bg-emerald-50/80 border border-emerald-200 border-l-4 border-l-plant-green">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="px-3 py-1 rounded-lg bg-plant-green text-white font-extrabold text-xs">Pada Hari 3 – 5</span>
+                            <h3 class="font-extrabold text-slate-900 text-base">Fotosintesis & Pertumbuhan Cepat</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Pada Hari 3 – 5:</strong> Daun pertama (daun hijau) mula terbuka dan berkembang. Anak benih kini boleh menjalankan <strong>proses fotosintesis</strong> sendiri untuk menghasilkan makanan selain menggunakan nutrien yang masih ada, menyebabkan ketinggian anak benih meningkat dengan <strong>sangat cepat dan ketara</strong>.
+                        </p>
+                    </div>
+
+                    <!-- Hari 6 - 7 -->
+                    <div class="p-5 rounded-2xl bg-purple-50/75 border border-purple-200 border-l-4 border-l-purple-600">
+                        <div class="flex items-center gap-2.5 mb-2.5">
+                            <span class="px-3 py-1 rounded-lg bg-purple-600 text-white font-extrabold text-xs">Pada Hari 6 – 7</span>
+                            <h3 class="font-extrabold text-slate-900 text-base">Pertumbuhan Perlahan & Hampir Sekata</h3>
+                        </div>
+                        <p class="text-sm text-slate-700 leading-relaxed">
+                            <strong>Pada Hari 6 – 7:</strong> Pertumbuhan ketinggian anak benih mula menjadi <strong>perlahan dan hampir sekata</strong> apabila bekalan makanan dalam kotiledon telah habis digunakan dan tumbuhan mencapai tahap kematangan awal (kadar pembahagian sel seimbang dengan kadar kematian sel).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tafsiran Graf Lengkung S & Kesimpulan -->
+            <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-md border border-slate-100 space-y-4">
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-magnifying-glass-chart text-plant-green"></i> Tafsiran Graf Lengkung Berbentuk 'S' (Sigmoid)
+                </h3>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    Berdasarkan graf <strong>Ketinggian anak benih (mm) melawan Masa (hari)</strong> dari Hari 0 hingga Hari 7, garis graf yang terhasil membentuk <strong>lengkung berbentuk huruf 'S' (sigmoid)</strong>. Kecerunan graf yang landai pada Hari 0 – 2 menunjukkan pertumbuhan awal yang perlahan, diikuti kecerunan graf yang curam pada Hari 3 – 5 menunjukkan pertambahan ketinggian yang sangat cepat, dan kecerunan graf yang kembali melandai pada Hari 6 – 7 menunjukkan kadar pertumbuhan menjadi perlahan/mendatar.
+                </p>
+            </div>
+
+            <!-- Kesimpulan Box -->
+            <div class="bg-gradient-to-r from-plant-dark to-emerald-700 text-white p-6 sm:p-8 rounded-2xl shadow-lg flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0 text-2xl text-emerald-200">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                    <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-400/25 text-emerald-200 text-xs font-bold uppercase tracking-wider mb-1">
+                        Kesimpulan Eksperimen (SP 6.3.4)
+                    </span>
+                    <h3 class="text-xl font-extrabold text-white mb-1">Hipotesis Diterima</h3>
+                    <p class="text-emerald-50 text-sm sm:text-base leading-relaxed">
+                        <strong>Hipotesis diterima.</strong> Apabila tempoh masa pertumbuhan anak benih bertambah dari Hari 0 hingga Hari 7, ketinggian anak benih kacang hijau meningkat secara perlahan pada awalnya (Hari 0 – 2), kemudian meningkat dengan cepat (Hari 3 – 5), dan akhirnya menjadi perlahan/mendatar (Hari 6 – 7), membentuk <strong>lengkung berbentuk S (sigmoid)</strong>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- HALAMAN 6: KUIZ INTERAKTIF UJI MINDA                      -->
+        <!-- ========================================================= -->
+        <section id="page-6" class="page-section page-fade hidden">
+            <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="p-6 sm:p-8 border-b border-slate-100 bg-emerald-50/50">
+                    <span class="text-xs font-bold uppercase tracking-wider text-plant-green bg-emerald-100 px-3 py-1 rounded-full">Penilaian Kendiri (SP 6.3.4)</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Kuiz Interaktif Uji Minda</h2>
+                    <p class="mt-1 text-slate-600 text-sm">
+                        Jawab 5 soalan objektif di bawah berkaitan pemboleh ubah, teknik pengukuran, pemerhatian Hari 0 – 7, peranan kotiledon & fotosintesis, serta kesimpulan graf.
+                    </p>
+                </div>
+
+                <!-- Quiz Progress Bar -->
+                <div class="w-full bg-slate-100 h-2">
+                    <div id="quiz-progress-bar" class="bg-plant-green h-2 transition-all duration-300" style="width: 20%"></div>
+                </div>
+
+                <div id="quiz-container" class="p-6 sm:p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-xs sm:text-sm font-bold text-plant-dark bg-emerald-100 px-3 py-1 rounded-full" id="question-tracker">Soalan 1 / 5</span>
+                        <span class="text-sm text-slate-600 font-bold">Markah: <span id="score-display" class="text-plant-green">0</span> / 5</span>
+                    </div>
+
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-6 leading-snug" id="question-text">Memuatkan soalan...</h3>
+
+                    <div class="space-y-3" id="options-container">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="feedback-box" class="mt-6 p-4 rounded-xl hidden">
+                        <p id="feedback-text" class="text-sm sm:text-base font-medium leading-relaxed"></p>
+                        <div class="mt-4 flex justify-end">
+                            <button id="next-btn" class="bg-slate-900 hover:bg-slate-800 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-colors hidden flex items-center gap-2">
+                                <span>Soalan Seterusnya</span> <i class="fa-solid fa-arrow-right"></i>
+                            </button>
+                            <button id="restart-btn" class="bg-plant-green hover:bg-emerald-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-colors hidden flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-left"></i> <span>Cuba Semula Kuiz</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bottom Previous / Next Page Navigation Controls -->
+        <div class="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
+            <button id="prev-page-btn" onclick="changePage(-1)" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm transition flex items-center gap-2 shadow-sm disabled:opacity-40 disabled:pointer-events-none">
+                <i class="fa-solid fa-arrow-left"></i> <span>Sebelumnya</span>
+            </button>
+
+            <span id="bottom-page-indicator" class="text-xs sm:text-sm font-bold text-slate-500">
+                Halaman 1 daripada 6
+            </span>
+
+            <button id="next-page-btn" onclick="changePage(1)" class="px-5 py-3 rounded-xl bg-plant-green hover:bg-emerald-600 text-white font-bold text-sm transition flex items-center gap-2 shadow-sm disabled:opacity-40 disabled:pointer-events-none">
+                <span>Seterusnya</span> <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 text-center text-sm mt-auto">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-semibold text-slate-200">Sains Tingkatan 4 KSSM • Bab 6: Sokongan, Pergerakan dan Pertumbuhan</p>
+            <p class="text-xs text-slate-500 mt-1">Subtopik 6.3: Sokongan, Pertumbuhan dan Kestabilan dalam Tumbuhan (Standard Pembelajaran 6.3.4).</p>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 0. 6-PAGE MULTI-VIEW NAVIGATION CONTROLLER
+        // ==========================================
+        let currentPage = 1;
+        const totalPages = 6;
+        const pageTitles = {
+            1: "Pengenalan & Objektif",
+            2: "Simulasi 3D (Hari 0–7)",
+            3: "Laporan Eksperimen",
+            4: "Jadual Data & Graf",
+            5: "Tafsiran Sains & Kesimpulan",
+            6: "Kuiz Uji Minda"
+        };
+
+        let resize3DCallback = null;
+
+        function switchPage(pageNum) {
+            if (pageNum < 1 || pageNum > totalPages) return;
+            currentPage = pageNum;
+
+            for (let i = 1; i <= totalPages; i++) {
+                const section = document.getElementById(`page-${i}`);
+                const tabBtn = document.getElementById(`tab-btn-${i}`);
+                const badgeSpan = tabBtn.querySelector('span:first-child');
+
+                if (i === pageNum) {
+                    section.classList.remove('hidden');
+                    tabBtn.className = "page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-plant-green text-white shadow-sm";
+                    badgeSpan.className = "w-5 h-5 rounded-full bg-white/25 text-white flex items-center justify-center text-xs font-extrabold";
+                    tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    section.classList.add('hidden');
+                    tabBtn.className = "page-tab flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-plant-dark";
+                    badgeSpan.className = "w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-extrabold";
+                }
+            }
+
+            document.getElementById('overall-progress').style.width = `${(pageNum / totalPages) * 100}%`;
+            document.getElementById('header-step-badge').innerText = `${pageNum} / ${totalPages} • ${pageTitles[pageNum]}`;
+            document.getElementById('bottom-page-indicator').innerText = `Halaman ${pageNum} daripada ${totalPages}`;
+
+            document.getElementById('prev-page-btn').disabled = (pageNum === 1);
+            document.getElementById('next-page-btn').disabled = (pageNum === totalPages);
+
+            if (pageNum === 2 && typeof resize3DCallback === 'function') {
+                setTimeout(resize3DCallback, 40);
+            }
+
+            if (pageNum === 4 && growthChartInstance) {
+                setTimeout(() => growthChartInstance.resize(), 40);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changePage(delta) {
+            switchPage(currentPage + delta);
+        }
+
+        // ==========================================
+        // 1. THREE.JS: SIMULASI 3D (HARI 0 – 7)
+        // ==========================================
+        let setSimDayGlobal = null;
+
+        const init3D = () => {
+            const container = document.getElementById('canvas-container');
+            const loading = document.getElementById('loading-3d');
+            
+            const scene = new THREE.Scene();
+            scene.background = null;
+            
+            const initialW = container.clientWidth || 600;
+            const initialH = container.clientHeight || 430;
+            const camera = new THREE.PerspectiveCamera(42, initialW / initialH, 0.1, 100);
+            camera.position.set(0, 4.8, 11.5);
+            camera.lookAt(0, 2.1, 0);
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(initialW, initialH);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+            scene.add(ambientLight);
+            
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.85);
+            dirLight.position.set(6, 12, 7);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0xd1fae5, 0.45);
+            rimLight.position.set(-6, 5, -5);
+            scene.add(rimLight);
+
+            // Materials
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xffffff,
+                transparent: true,
+                opacity: 0.3,
+                roughness: 0.1,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+            const rimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3 });
+            const cottonMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.95 });
+            const mungSeedMat = new THREE.MeshStandardMaterial({ color: 0x3f6212, roughness: 0.5 });
+            const cotyledonMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.5 });
+            const stemMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45 });
+            const rootMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.7 });
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.35, side: THREE.DoubleSide });
+
+            const worldGroup = new THREE.Group();
+            scene.add(worldGroup);
+
+            // Glass Petri Dish
+            const dishRadius = 3.2;
+            const dishHeight = 1.25;
+            const dishWallGeo = new THREE.CylinderGeometry(dishRadius, dishRadius * 0.96, dishHeight, 40, 1, true);
+            const dishWall = new THREE.Mesh(dishWallGeo, glassMat);
+            dishWall.position.y = dishHeight / 2 - 0.5;
+            worldGroup.add(dishWall);
+
+            const dishBaseGeo = new THREE.CylinderGeometry(dishRadius * 0.96, dishRadius * 0.96, 0.14, 40);
+            const dishBase = new THREE.Mesh(dishBaseGeo, rimMat);
+            dishBase.position.y = -0.55;
+            dishBase.receiveShadow = true;
+            worldGroup.add(dishBase);
+
+            const torusGeo = new THREE.TorusGeometry(dishRadius, 0.055, 12, 48);
+            torusGeo.rotateX(Math.PI / 2);
+            const topRim = new THREE.Mesh(torusGeo, rimMat);
+            topRim.position.y = dishHeight - 0.5;
+            worldGroup.add(topRim);
+
+            // Moist Cotton Wool
+            const cottonGeo = new THREE.CylinderGeometry(dishRadius * 0.92, dishRadius * 0.92, 0.5, 32);
+            const cotton = new THREE.Mesh(cottonGeo, cottonMat);
+            cotton.position.y = -0.22;
+            cotton.receiveShadow = true;
+            worldGroup.add(cotton);
+
+            // Plant Group
+            const plantGroup = new THREE.Group();
+            plantGroup.position.y = 0.05;
+            worldGroup.add(plantGroup);
+
+            // Roots (Radicle)
+            const rootGroup = new THREE.Group();
+            const mainRootGeo = new THREE.ConeGeometry(0.08, 0.85, 12);
+            mainRootGeo.rotateX(Math.PI);
+            mainRootGeo.translate(0, -0.35, 0);
+            const mainRoot = new THREE.Mesh(mainRootGeo, rootMat);
+            
+            const sideRootGeo = new THREE.ConeGeometry(0.04, 0.45, 8);
+            sideRootGeo.rotateX(Math.PI * 0.75);
+            sideRootGeo.rotateZ(0.4);
+            const sideRoot1 = new THREE.Mesh(sideRootGeo, rootMat);
+            sideRoot1.position.set(0.12, -0.25, 0.08);
+            const sideRoot2 = new THREE.Mesh(sideRootGeo, rootMat);
+            sideRoot2.position.set(-0.12, -0.3, -0.08);
+            sideRoot2.rotation.z = -0.5;
+
+            rootGroup.add(mainRoot, sideRoot1, sideRoot2);
+            rootGroup.scale.set(0.01, 0.01, 0.01);
+            plantGroup.add(rootGroup);
+
+            // Mung Bean Seed
+            const seedGroup = new THREE.Group();
+            seedGroup.position.y = 0.18;
+            const halfSeedGeo = new THREE.SphereGeometry(0.28, 20, 20);
+            halfSeedGeo.scale(1.25, 0.85, 0.95);
+            const seedMesh = new THREE.Mesh(halfSeedGeo, mungSeedMat);
+            seedMesh.castShadow = true;
+            seedGroup.add(seedMesh);
+            plantGroup.add(seedGroup);
+
+            // Stem
+            const stemGeo = new THREE.CylinderGeometry(0.06, 0.095, 1, 16);
+            stemGeo.translate(0, 0.5, 0);
+            const stem = new THREE.Mesh(stemGeo, stemMat);
+            stem.position.y = 0.15;
+            stem.castShadow = true;
+            stem.scale.set(1, 0.001, 1);
+            plantGroup.add(stem);
+
+            // Cotyledons
+            const cotyledonGroup = new THREE.Group();
+            const cotGeo = new THREE.SphereGeometry(0.22, 16, 16);
+            cotGeo.scale(1.4, 0.45, 0.8);
+            const cotLeft = new THREE.Mesh(cotGeo, cotyledonMat);
+            cotLeft.position.set(-0.22, 0, 0);
+            cotLeft.rotation.z = 0.25;
+            const cotRight = new THREE.Mesh(cotGeo, cotyledonMat);
+            cotRight.position.set(0.22, 0, 0);
+            cotRight.rotation.z = -0.25;
+            cotyledonGroup.add(cotLeft, cotRight);
+            cotyledonGroup.scale.set(0, 0, 0);
+            plantGroup.add(cotyledonGroup);
+
+            // True Leaves
+            const leavesGroup = new THREE.Group();
+            const leafShape = new THREE.Shape();
+            leafShape.moveTo(0, 0);
+            leafShape.quadraticCurveTo(0.55, 0.45, 0, 1.85);
+            leafShape.quadraticCurveTo(-0.55, 0.45, 0, 0);
+            const leafGeo = new THREE.ShapeGeometry(leafShape);
+
+            const leaf1 = new THREE.Mesh(leafGeo, leafMat);
+            leaf1.rotation.z = -Math.PI / 3;
+            leaf1.rotation.x = 0.35;
+            leaf1.castShadow = true;
+
+            const leaf2 = new THREE.Mesh(leafGeo, leafMat);
+            leaf2.rotation.z = Math.PI / 3;
+            leaf2.rotation.x = -0.35;
+            leaf2.castShadow = true;
+
+            leavesGroup.add(leaf1, leaf2);
+            leavesGroup.scale.set(0, 0, 0);
+            plantGroup.add(leavesGroup);
+
+            loading.style.display = 'none';
+
+            // Mouse / Touch Drag Controls
+            let isDragging = false;
+            let prevX = 0;
+            let prevY = 0;
+            let autoRotate = true;
+
+            const onPointerDown = (e) => {
+                isDragging = true;
+                prevX = e.clientX || (e.touches && e.touches[0].clientX);
+                prevY = e.clientY || (e.touches && e.touches[0].clientY);
+            };
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                const deltaX = clientX - prevX;
+                const deltaY = clientY - prevY;
+                worldGroup.rotation.y += deltaX * 0.012;
+                worldGroup.rotation.x = Math.max(-0.35, Math.min(0.45, worldGroup.rotation.x + deltaY * 0.008));
+                prevX = clientX;
+                prevY = clientY;
+            };
+            const onPointerUp = () => { isDragging = false; };
+
+            container.addEventListener('mousedown', onPointerDown);
+            window.addEventListener('mousemove', onPointerMove);
+            window.addEventListener('mouseup', onPointerUp);
+            container.addEventListener('touchstart', onPointerDown, { passive: true });
+            window.addEventListener('touchmove', onPointerMove, { passive: true });
+            window.addEventListener('touchend', onPointerUp);
+
+            const animate = () => {
+                requestAnimationFrame(animate);
+                if (autoRotate && !isDragging) {
+                    worldGroup.rotation.y += 0.005;
+                }
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            resize3DCallback = () => {
+                if (!container.clientWidth || !container.clientHeight) return;
+                camera.aspect = container.clientWidth / container.clientHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(container.clientWidth, container.clientHeight);
+            };
+            window.addEventListener('resize', resize3DCallback);
+
+            // Height curve matching exact readings (Hari 0 to Hari 7):
+            // Hari 0: 0, Hari 1: 3, Hari 2: 8, Hari 3: 22, Hari 4: 45, Hari 5: 68, Hari 6: 76, Hari 7: 78 mm
+            const getHeightForDay = (day) => {
+                const points = [
+                    { d: 0, h: 0 },
+                    { d: 1, h: 3 },
+                    { d: 2, h: 8 },
+                    { d: 3, h: 22 },
+                    { d: 4, h: 45 },
+                    { d: 5, h: 68 },
+                    { d: 6, h: 76 },
+                    { d: 7, h: 78 }
+                ];
+                if (day <= 0) return 0;
+                if (day >= 7) return 78;
+                for (let i = 0; i < points.length - 1; i++) {
+                    if (day >= points[i].d && day <= points[i + 1].d) {
+                        const t = (day - points[i].d) / (points[i + 1].d - points[i].d);
+                        const smoothT = t * t * (3 - 2 * t);
+                        return points[i].h + smoothT * (points[i + 1].h - points[i].h);
+                    }
+                }
+                return 78;
+            };
+
+            const slider = document.getElementById('growthSlider');
+            const dayReadout = document.getElementById('dayReadout');
+            const heightReadout = document.getElementById('heightReadout');
+            const dayRangeBadge = document.getElementById('day-range-badge');
+            const observationText = document.getElementById('observationText');
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            const playIcon = document.getElementById('playIcon');
+            const playText = document.getElementById('playText');
+            const autoRotateBtn = document.getElementById('autoRotateBtn');
+            const resetSimBtn = document.getElementById('resetSimBtn');
+
+            const updateSimulation = (day) => {
+                const heightMm = getHeightForDay(day);
+                const visualHeight = (heightMm / 78) * 4.7;
+
+                dayReadout.innerText = `Hari ${day.toFixed(1).replace('.0', '')}`;
+                heightReadout.innerText = `${heightMm.toFixed(1).replace('.0', '')} mm`;
+
+                if (day < 0.5) {
+                    // Pada Hari 0
+                    seedGroup.visible = true;
+                    seedGroup.scale.set(1, 1, 1);
+                    seedGroup.position.y = 0.18;
+                    rootGroup.scale.set(0.01, 0.01, 0.01);
+                    stem.scale.set(1, 0.001, 1);
+                    cotyledonGroup.scale.set(0, 0, 0);
+                    leavesGroup.scale.set(0, 0, 0);
+
+                    dayRangeBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-200 text-slate-800 border border-slate-300";
+                    dayRangeBadge.innerText = "Pada Hari 0";
+                    observationText.innerHTML = `<strong>Pada Hari 0:</strong> Biji benih kacang hijau kering diletakkan di atas kapas lembap. Ketinggian anak benih ialah 0.0 mm kerana percambahan belum berlaku.`;
+                } else if (day <= 2.4) {
+                    // Pada Hari 1 - 2
+                    const p = Math.min(1, day / 2.2);
+                    seedGroup.visible = true;
+                    const swell = 1 + p * 0.35;
+                    seedGroup.scale.set(swell, swell, swell);
+                    seedGroup.position.y = 0.18 + p * 0.16;
+
+                    rootGroup.scale.set(p, p, p);
+                    stem.scale.set(1, Math.max(0.001, visualHeight), 1);
+                    cotyledonGroup.scale.set(0, 0, 0);
+                    leavesGroup.scale.set(0, 0, 0);
+
+                    dayRangeBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200";
+                    dayRangeBadge.innerText = "Pada Hari 1 – 2";
+                    observationText.innerHTML = `<strong>Pada Hari 1 – 2:</strong> Biji benih mula menyerap air melalui mikropil menyebabkan kulit biji (testa) menjadi lembut dan pecah. Radikel (akar) mula muncul ke bawah, diikuti oleh plumul (pucuk) yang mula bercambah ke atas. Kadar pertumbuhan adalah perlahan kerana biji benih bergantung sepenuhnya pada simpanan makanan di dalam kotiledon.`;
+                } else if (day <= 5.4) {
+                    // Pada Hari 3 - 5
+                    const p = (day - 2.4) / 3.0;
+                    seedGroup.visible = p < 0.35;
+                    seedGroup.position.y = 0.34 + visualHeight * 0.6;
+
+                    rootGroup.scale.set(1, 1, 1);
+                    stem.scale.set(1, visualHeight, 1);
+
+                    const cotScale = Math.min(1, 0.35 + p * 0.75);
+                    cotyledonGroup.position.y = 0.15 + visualHeight * 0.72;
+                    cotyledonGroup.scale.set(cotScale, cotScale, cotScale);
+
+                    const leafProgress = Math.max(0.05, p);
+                    leavesGroup.position.y = 0.15 + visualHeight;
+                    leavesGroup.scale.set(leafProgress * 0.9, leafProgress * 0.9, leafProgress * 0.9);
+
+                    dayRangeBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+                    dayRangeBadge.innerText = "Pada Hari 3 – 5";
+                    observationText.innerHTML = `<strong>Pada Hari 3 – 5:</strong> Daun pertama (daun hijau) mula terbuka dan berkembang. Anak benih kini boleh menjalankan proses fotosintesis sendiri untuk menghasilkan makanan selain menggunakan nutrien yang masih ada, menyebabkan ketinggian anak benih meningkat dengan sangat cepat dan ketara.`;
+                } else {
+                    // Pada Hari 6 - 7
+                    const p = (day - 5.4) / 1.6;
+                    seedGroup.visible = false;
+                    rootGroup.scale.set(1, 1, 1);
+                    stem.scale.set(1, visualHeight, 1);
+
+                    cotyledonGroup.position.y = 0.15 + visualHeight * 0.72;
+                    cotyledonGroup.scale.set(0.8, 0.8, 0.8);
+
+                    const leafScale = 0.9 + Math.min(1, p) * 0.18;
+                    leavesGroup.position.y = 0.15 + visualHeight;
+                    leavesGroup.scale.set(leafScale, leafScale, leafScale);
+
+                    dayRangeBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200";
+                    dayRangeBadge.innerText = "Pada Hari 6 – 7";
+                    observationText.innerHTML = `<strong>Pada Hari 6 – 7:</strong> Pertumbuhan ketinggian anak benih mula menjadi perlahan dan hampir sekata apabila bekalan makanan dalam kotiledon telah habis digunakan dan tumbuhan mencapai tahap kematangan awal (kadar pembahagian sel seimbang dengan kadar kematian sel).`;
+                }
+            };
+
+            let isPlaying = false;
+            let animInterval = null;
+
+            const stopAnimation = () => {
+                isPlaying = false;
+                clearInterval(animInterval);
+                playIcon.className = "fa-solid fa-play";
+                playText.innerText = "Mainkan Animasi";
+            };
+
+            setSimDayGlobal = (targetDay) => {
+                stopAnimation();
+                slider.value = targetDay;
+                updateSimulation(targetDay);
+            };
+
+            slider.addEventListener('input', (e) => {
+                stopAnimation();
+                updateSimulation(parseFloat(e.target.value));
+            });
+
+            playPauseBtn.addEventListener('click', () => {
+                if (isPlaying) {
+                    stopAnimation();
+                } else {
+                    isPlaying = true;
+                    playIcon.className = "fa-solid fa-pause";
+                    playText.innerText = "Jeda Animasi";
+                    if (parseFloat(slider.value) >= 7) {
+                        slider.value = 0;
+                    }
+                    animInterval = setInterval(() => {
+                        let current = parseFloat(slider.value);
+                        if (current >= 7) {
+                            stopAnimation();
+                        } else {
+                            current = Math.min(7, current + 0.1);
+                            slider.value = current.toFixed(1);
+                            updateSimulation(current);
+                        }
+                    }, 95);
+                }
+            });
+
+            autoRotateBtn.addEventListener('click', () => {
+                autoRotate = !autoRotate;
+                autoRotateBtn.classList.toggle('bg-emerald-100', autoRotate);
+                autoRotateBtn.classList.toggle('bg-white', !autoRotate);
+            });
+
+            resetSimBtn.addEventListener('click', () => {
+                stopAnimation();
+                slider.value = 0;
+                worldGroup.rotation.set(0, 0, 0);
+                camera.position.set(0, 4.8, 11.5);
+                updateSimulation(0);
+            });
+
+            updateSimulation(0);
+        };
+
+        function setSimDay(day) {
+            if (typeof setSimDayGlobal === 'function') {
+                setSimDayGlobal(day);
+            }
+        }
+
+        // ==========================================
+        // 2. JADUAL DATA & GRAF (HARI 0 – HARI 7)
+        // ==========================================
+        const defaultData = [
+            { day: 0, height: 0 },
+            { day: 1, height: 3 },
+            { day: 2, height: 8 },
+            { day: 3, height: 22 },
+            { day: 4, height: 45 },
+            { day: 5, height: 68 },
+            { day: 6, height: 76 },
+            { day: 7, height: 78 }
+        ];
+
+        let currentData = JSON.parse(JSON.stringify(defaultData));
+        let growthChartInstance = null;
+
+        const renderTableAndChart = () => {
+            const tbody = document.getElementById('dataTableBody');
+            tbody.innerHTML = '';
+
+            currentData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-emerald-50/50 transition-colors";
+
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-bold text-slate-800">Hari ${row.day}</td>
+                    <td class="py-2 px-4">
+                        <div class="flex items-center gap-2">
+                            <input type="number" min="0" max="300" step="0.5" value="${row.height}" data-index="${index}"
+                                class="height-input w-24 px-2.5 py-1 rounded-lg border border-slate-300 focus:border-plant-green focus:ring-2 focus:ring-emerald-200 outline-none font-bold text-slate-900 text-center">
+                            <span class="text-xs font-semibold text-slate-500">mm</span>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.querySelectorAll('.height-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.getAttribute('data-index'));
+                    const val = parseFloat(e.target.value);
+                    currentData[idx].height = isNaN(val) ? 0 : val;
+                    updateChartOnly();
+                });
+            });
+
+            updateChartOnly();
+        };
+
+        const updateChartOnly = () => {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            const labels = currentData.map(d => `Hari ${d.day}`);
+            const values = currentData.map(d => d.height);
+
+            if (growthChartInstance) {
+                growthChartInstance.data.labels = labels;
+                growthChartInstance.data.datasets[0].data = values;
+                growthChartInstance.update();
+                return;
+            }
+
+            growthChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Ketinggian Anak Benih Kacang Hijau (mm)',
+                        data: values,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.18)',
+                        borderWidth: 3.5,
+                        pointBackgroundColor: ['#475569', '#d97706', '#d97706', '#10b981', '#10b981', '#10b981', '#7e22ce', '#7e22ce'],
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { family: 'Inter', size: 12, weight: '600' },
+                                color: '#334155'
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            titleFont: { family: 'Plus Jakarta Sans', size: 13 },
+                            bodyFont: { family: 'Inter', size: 13 },
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                label: (context) => `Ketinggian Purata: ${context.parsed.y} mm`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'Ketinggian Anak Benih (mm)',
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 13 },
+                                color: '#0f172a'
+                            },
+                            beginAtZero: true,
+                            suggestedMax: 90,
+                            grid: { color: 'rgba(148, 163, 184, 0.2)' }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Masa (Hari)',
+                                font: { family: 'Plus Jakarta Sans', weight: 'bold', size: 13 },
+                                color: '#0f172a'
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        };
+
+        document.getElementById('resetDataBtn').addEventListener('click', () => {
+            currentData = JSON.parse(JSON.stringify(defaultData));
+            renderTableAndChart();
+        });
+
+        // ==========================================
+        // 3. KUIZ INTERAKTIF (5 SOALAN SP 6.3.4)
+        // ==========================================
+        const quizData = [
+            {
+                question: "1. Dalam eksperimen mengkaji pola pertumbuhan anak benih kacang hijau (SP 6.3.4), manakah padanan pemboleh ubah yang tepat?",
+                options: [
+                    "Dimanipulasi: Ketinggian anak benih (mm) | Bergerak balas: Masa / Hari",
+                    "Dimanipulasi: Masa / Hari (Hari 0 – 7) | Bergerak balas: Ketinggian anak benih (mm)",
+                    "Dimanipulasi: Kelembapan kapas | Bergerak balas: Jenis biji benih",
+                    "Dimanipulasi: Suhu persekitaran | Bergerak balas: Keamatan cahaya"
+                ],
+                correctIndex: 1,
+                explanation: "Tepat! Pemboleh ubah dimanipulasi ialah masa / hari (Hari 0 hingga Hari 7) manakala pemboleh ubah bergerak balas ialah ketinggian purata anak benih kacang hijau (mm)."
+            },
+            {
+                question: "2. Mengapakah benang digunakan bersama pembaris meter semasa mengukur ketinggian anak benih setiap hari?",
+                options: [
+                    "Untuk menyukat isipadu air yang diserap oleh kapas lembap.",
+                    "Untuk mengikat 3 anak benih supaya tumbuh rapat antara satu sama lain.",
+                    "Untuk mengukur panjang batang anak benih yang tumbuh melengkung dengan tepat.",
+                    "Untuk memisahkan radikel daripada biji benih."
+                ],
+                correctIndex: 2,
+                explanation: "Betul! Batang anak benih sering tumbuh secara melengkung; benang digunakan untuk mengikut lengkungan batang sebelum panjangnya diukur pada pembaris meter dalam milimeter (mm)."
+            },
+            {
+                question: "3. Pada Hari 1 hingga Hari 2, radikel (akar) dan plumul (pucuk) mula muncul tetapi kadar pertumbuhan ketinggian adalah perlahan. Mengapa?",
+                options: [
+                    "Anak benih telah mencapai tahap matang dan berhenti membesar.",
+                    "Biji benih bergantung sepenuhnya pada simpanan makanan di dalam kotiledon kerana daun hijau belum terbentuk.",
+                    "Kadar kematian sel adalah lebih tinggi daripada kadar pembahagian sel.",
+                    "Bekalan air di dalam piring Petri telah habis."
+                ],
+                correctIndex: 1,
+                explanation: "Syabas! Pada Hari 1 – 2, biji benih menyerap air melalui mikropil menyebabkan testa pecah, dan pertumbuhan adalah perlahan kerana bergantung sepenuhnya pada simpanan makanan dalam kotiledon."
+            },
+            {
+                question: "4. Pada Hari 3 hingga Hari 5, ketinggian anak benih meningkat dengan sangat cepat dan ketara. Apakah sebab utama berlakunya peningkatan ini?",
+                options: [
+                    "Daun pertama (daun hijau) telah terbuka dan menjalankan proses fotosintesis sendiri untuk menghasilkan makanan.",
+                    "Simpanan makanan dalam kotiledon telah habis digunakan sepenuhnya.",
+                    "Sel-sel tumbuhan berhenti membahagi secara mitosis.",
+                    "Biji benih baru mula menyerap air melalui mikropil."
+                ],
+                correctIndex: 0,
+                explanation: "Tepat sekali! Pada Hari 3 – 5, daun pertama terbuka dan berkembang membolehkan anak benih menjalankan fotosintesis sendiri untuk menghasilkan makanan selain menggunakan nutrien yang masih ada."
+            },
+            {
+                question: "5. Apakah kesimpulan yang tepat apabila data ketinggian anak benih (mm) melawan masa (Hari 0 – 7) diplotkan pada graf?",
+                options: [
+                    "Graf menghasilkan garis lurus menurun; hipotesis ditolak.",
+                    "Graf menghasilkan lengkung berbentuk 'S' (sigmoid) di mana ketinggian meningkat perlahan pada awalnya, cepat pada pertengahan, dan menjadi perlahan/mendatar pada akhirnya; hipotesis diterima.",
+                    "Ketinggian anak benih meningkat tanpa had pada kadar seragam setiap hari.",
+                    "Ketinggian anak benih kekal 0.0 mm sepanjang 7 hari."
+                ],
+                correctIndex: 1,
+                explanation: "Cemerlang! Graf ketinggian anak benih melawan masa dari Hari 0 hingga Hari 7 membentuk lengkung berbentuk 'S' (sigmoid), membuktikan hipotesis diterima."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        const qTracker = document.getElementById('question-tracker');
+        const scoreDisplay = document.getElementById('score-display');
+        const progressBar = document.getElementById('quiz-progress-bar');
+        const qText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackText = document.getElementById('feedback-text');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        const loadQuestion = (index) => {
+            answered = false;
+            const q = quizData[index];
+            qTracker.innerText = `Soalan ${index + 1} / ${quizData.length}`;
+            progressBar.style.width = `${((index + 1) / quizData.length) * 100}%`;
+            qText.innerText = q.question;
+            optionsContainer.innerHTML = '';
+            feedbackBox.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            restartBtn.classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-plant-green hover:bg-emerald-50/60 transition-all font-medium text-slate-700 flex items-start gap-3.5";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">${letters[i]}</span>
+                    <span class="text-sm sm:text-base leading-snug">${opt}</span>
+                `;
+                btn.onclick = () => checkAnswer(i, btn);
+                optionsContainer.appendChild(btn);
+            });
+        };
+
+        const checkAnswer = (selectedIndex, selectedBtn) => {
+            if (answered) return;
+            answered = true;
+
+            const q = quizData[currentQIndex];
+            const buttons = optionsContainer.querySelectorAll('button');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('hover:border-plant-green', 'hover:bg-emerald-50/60');
+                btn.disabled = true;
+            });
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+            feedbackBox.classList.add('border');
+
+            if (selectedIndex === q.correctIndex) {
+                score++;
+                scoreDisplay.innerText = score;
+                selectedBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                selectedBtn.classList.add('bg-emerald-50');
+                selectedBtn.querySelector('span').classList.replace('bg-slate-100', 'bg-plant-green');
+                selectedBtn.querySelector('span').classList.replace('text-slate-700', 'text-white');
+
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+                feedbackText.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> <strong>Betul!</strong> ${q.explanation}`;
+            } else {
+                selectedBtn.classList.replace('border-slate-200', 'border-red-500');
+                selectedBtn.classList.add('bg-red-50');
+                selectedBtn.querySelector('span').classList.replace('bg-slate-100', 'bg-red-500');
+                selectedBtn.querySelector('span').classList.replace('text-slate-700', 'text-white');
+
+                const correctBtn = buttons[q.correctIndex];
+                correctBtn.classList.replace('border-slate-200', 'border-emerald-500');
+                correctBtn.classList.add('bg-emerald-50');
+                correctBtn.querySelector('span').classList.replace('bg-slate-100', 'bg-plant-green');
+                correctBtn.querySelector('span').classList.replace('text-slate-700', 'text-white');
+
+                feedbackBox.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+                feedbackText.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-600 mr-1.5"></i> <strong>Kurang Tepat.</strong> ${q.explanation}`;
+            }
+
+            if (currentQIndex < quizData.length - 1) {
+                nextBtn.classList.remove('hidden');
+            } else {
+                restartBtn.classList.remove('hidden');
+                feedbackText.innerHTML += `<div class="mt-3 pt-3 border-t border-slate-200/80 font-extrabold text-slate-900">Kuiz Tamat! Jumlah markah anda: ${score} / ${quizData.length} (${Math.round((score/quizData.length)*100)}%)</div>`;
+            }
+        };
+
+        nextBtn.addEventListener('click', () => {
+            currentQIndex++;
+            loadQuestion(currentQIndex);
+        });
+
+        restartBtn.addEventListener('click', () => {
+            currentQIndex = 0;
+            score = 0;
+            scoreDisplay.innerText = score;
+            loadQuestion(0);
+        });
+
+        // Initialize Everything on Window Load
+        window.onload = () => {
+            init3D();
+            renderTableAndChart();
+            loadQuestion(0);
+            switchPage(1);
+        };
+    </script>
+</body>
+</html>
